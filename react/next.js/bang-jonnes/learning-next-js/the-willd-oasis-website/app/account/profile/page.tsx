@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import SelectCountry from "@/app/_components/SelectCountry";
 import UpdateProfileFrom from "@/app/_components/UpdateProfileFrom";
+import { auth } from "@/app/_lib/auth";
+import { getGuest } from "@/app/_lib/data-service";
 
 export const metadata: Metadata = {
   title: "Update profile",
 };
 
-export default function Page() {
-  
+export default async function Page() {
+  const session = await auth();
+  const guest = await getGuest(session?.user.email);
   const nationality = "portugal";
   return (
     <div>
