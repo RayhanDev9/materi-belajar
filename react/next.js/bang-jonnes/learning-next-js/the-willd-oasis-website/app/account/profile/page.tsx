@@ -10,7 +10,11 @@ export const metadata: Metadata = {
 
 export default async function Page() {
   const session = await auth();
-  const guest = await getGuest(session?.user.email);
+  // 2. Atau lebih aman dengan pengecekan:
+  const guest = session?.user?.email
+    ? await getGuest(session.user.email)
+    : null;
+
   const nationality = "portugal";
   return (
     <div>
@@ -22,12 +26,12 @@ export default async function Page() {
         Providing the following information will make your check-in process
         faster and smoother. See you soon!
       </p>
-      <UpdateProfileFrom>
+      <UpdateProfileFrom guest={guest}>
         <SelectCountry
           name="nationality"
           id="nationality"
           className="px-5 py-3 bg-primary-200 text-primary-800 w-full shadow-sm rounded-sm"
-          defaultCountry={nationality}
+          defaultCountry={guest?.nationality ? guest.nationality : ""}
         />
       </UpdateProfileFrom>
     </div>
