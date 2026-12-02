@@ -28,6 +28,7 @@ async function SelectCountry({
     <select
       name={name}
       id={id}
+      key={defaultCountry}
       defaultValue={`${defaultCountry}%${flag}`}
       className={className}
     >
