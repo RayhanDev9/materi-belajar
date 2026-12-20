@@ -77,6 +77,7 @@ document.querySelector("#app").innerHTML = `
     </main>
 `;
 
+// Setup scene, kamera perspektif, dan renderer WebGL ke canvas #bg
 const scene = new THREE.Scene();
 // scene.background = new THREE.Color(0x1e293b);
 
@@ -96,6 +97,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 camera.position.setZ(30);
 renderer.render(scene, camera);
 
+// Objek 3D utama: Torus (donat) dengan material standar yang bereaksi terhadap cahaya
 const geometry = new THREE.TorusGeometry(10, 3, 16, 100);
 const material = new THREE.MeshStandardMaterial({
   color: 0xff6347,
@@ -104,19 +106,23 @@ const material = new THREE.MeshStandardMaterial({
 const torus = new THREE.Mesh(geometry, material);
 scene.add(torus);
 
+// Pencahayaan: PointLight (lampu titik) dan AmbientLight (cahaya merata)
 const poinLigth = new THREE.PointLight(0xffffff);
 poinLigth.position.set(5, 5, 5);
 
 const ambientLight = new THREE.AmbientLight(0xffffff);
 scene.add(poinLigth, ambientLight);
 
+// Helper visual untuk melihat posisi lampu & grid lantai
 const lightHelper = new THREE.PointLightHelper(poinLigth);
 const gridHelper = new THREE.GridHelper(200, 50);
 
 scene.add(lightHelper, gridHelper);
 
+// Kontrol orbit untuk menggerakkan kamera dengan mouse
 const controls = new OrbitControls(camera, renderer.domElement);
 
+// Membuat 200 bintang acak yang tersebar di ruang 3D
 function addStart() {
   const geometry = new THREE.SphereGeometry(0.25, 24, 24);
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff });
@@ -161,6 +167,7 @@ moon.position.z = 30;
 moon.position.setX(-10);
 scene.add(moon);
 
+// Menggerakkan kamera & merotasi objek saat halaman di-scroll
 function moveCamera() {
   const t = document.body.getBoundingClientRect().top;
 
@@ -177,6 +184,7 @@ function moveCamera() {
 
 document.body.onscroll = moveCamera;
 
+// Loop animasi utama yang merender ulang scene setiap frame
 function animate() {
   requestAnimationFrame(animate);
 
