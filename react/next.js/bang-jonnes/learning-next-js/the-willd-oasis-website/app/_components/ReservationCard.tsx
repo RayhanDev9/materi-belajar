@@ -12,9 +12,10 @@ export const formatDistanceFromNow = (dateStr: string) =>
 
 interface ReservationCardProps {
   booking: Booking;
+  onDelete: (bookingId: number | string) => Promise<void> | void;
 }
 
-function ReservationCard({ booking }: ReservationCardProps) {
+function ReservationCard({ booking, onDelete }: ReservationCardProps) {
   const {
     id,
     guestId,
@@ -86,7 +87,7 @@ function ReservationCard({ booking }: ReservationCardProps) {
               <span className="mt-1">Edit</span>
             </Link>
 
-            <DeleteReservation bookingId={id} />
+            <DeleteReservation bookingId={id} onDelete={onDelete} />
           </>
         ) : null}
       </div>
