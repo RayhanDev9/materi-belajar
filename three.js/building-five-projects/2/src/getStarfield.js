@@ -1,6 +1,8 @@
 import * as THREE from "three";
 
+// Membuat medan bintang 3D (THREE.Points) dengan posisi acak dan animasi kelap-kelip
 export default function getStarfield({ numStars = 500 } = {}) {
+  // Menghasilkan titik koordinat acak di permukaan bola 3D serta fungsi update kecerahan
   function randomSpherePoint() {
     const radius = Math.random() * 25 + 25;
     const u = Math.random();

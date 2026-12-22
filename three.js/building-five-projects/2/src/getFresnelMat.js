@@ -1,5 +1,6 @@
 import * as THREE from "three";
 
+// Membuat ShaderMaterial efek Fresnel (cahaya tepi/atmosfer) dengan blending aditif
 function getFresnelMat({rimHex = 0x0088ff, facingHex = 0x000000} = {}) {
   const uniforms = {
     color1: { value: new THREE.Color(rimHex) },
@@ -8,6 +9,7 @@ function getFresnelMat({rimHex = 0x0088ff, facingHex = 0x000000} = {}) {
     fresnelScale: { value: 1.0 },
     fresnelPower: { value: 4.0 },
   };
+  // Vertex shader: menghitung faktor refleksi Fresnel dari sudut pandang kamera terhadap normal
   const vs = `
   uniform float fresnelBias;
   uniform float fresnelScale;
@@ -28,6 +30,7 @@ function getFresnelMat({rimHex = 0x0088ff, facingHex = 0x000000} = {}) {
     gl_Position = projectionMatrix * mvPosition;
   }
   `;
+  // Fragment shader: mencampur warna tengah & tepi berdasarkan faktor Fresnel
   const fs = `
   uniform vec3 color1;
   uniform vec3 color2;

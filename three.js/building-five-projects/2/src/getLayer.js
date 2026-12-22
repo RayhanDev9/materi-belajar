@@ -2,6 +2,7 @@ import * as THREE from "three";
 
 const loader = new THREE.TextureLoader();
 
+// Membuat satu sprite 2D (selalu menghadap kamera) dengan variasi warna & ukuran acak
 function getSprite({ hasFog, color, opacity, path, pos, size }) {
   const spriteMat = new THREE.SpriteMaterial({
     color,
@@ -19,6 +20,7 @@ function getSprite({ hasFog, color, opacity, path, pos, size }) {
   return sprite;
 }
 
+// Membuat grup lapisan latar belakang (nebula) dari beberapa sprite yang tersebar melingkar
 function getLayer({
   hasFog = true,
   hue = 0.65,

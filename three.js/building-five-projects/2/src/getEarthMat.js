@@ -2,6 +2,7 @@ import * as THREE from "three";
 
 const loader = new THREE.TextureLoader();
 const defaultSunDirection = new THREE.Vector3(-2, 0.5, 1.5).normalize();
+// Membuat ShaderMaterial Bumi yang memadukan tekstur siang, malam, dan awan berdasarkan arah matahari
 function getEarthMat(sunDirection = defaultSunDirection) {
 
   const map = loader.load("./textures/earth-daymap-4k.jpg");
@@ -14,6 +15,7 @@ function getEarthMat(sunDirection = defaultSunDirection) {
     cloudsTexture: { value: cloudsMap },
     sunDirection: { value: sunDirection },
   };
+  // Vertex shader: meneruskan koordinat UV, normal, dan posisi dunia ke fragment shader
   const vs = `
     varying vec2 vUv;
     varying vec3 vNormal;
@@ -34,6 +36,7 @@ function getEarthMat(sunDirection = defaultSunDirection) {
     }
   `;
 
+  // Fragment shader: mencampur warna siang/malam & awan sesuai sudut cahaya matahari
   const fs = `
     uniform sampler2D dayTexture;
     uniform sampler2D nightTexture;
