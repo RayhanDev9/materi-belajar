@@ -1,0 +1,83 @@
+import * as THREE from "three";
+import { OrbitControls } from 'jsm/controls/OrbitControls.js';
+import getStarfield from "./src/getStarfield.js";
+import { getFresnelMat } from "./src/getFresnelMat.js";
+import { getEarthMat } from "./src/getEarthMat.js";
+import getLayer from "./src/getLayer.js";
+const w = window.innerWidth;
+const h = window.innerHeight;
+// Setup scene, kamera perspektif, dan renderer WebGL dengan tone mapping filmic
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, w / h, 0.1, 1000);
+camera.position.set(0.2, 0, 3);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(w, h);
+document.body.appendChild(renderer.domElement);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+
+// const loader = new THREE.TextureLoader();
+
+// Arah datangnya cahaya matahari
+const sunDirection = new THREE.Vector3(-2, 0.5, 1.5);
+
+// Grup Bumi dengan kemiringan sumbu -23.4 derajat
+const earthGroup = new THREE.Group();
+earthGroup.rotation.z = -23.4 * Math.PI / 180;
+scene.add(earthGroup);
+
+// Kontrol orbit mouse dengan efek damping
+const ctrls = new OrbitControls(camera, renderer.domElement);
+ctrls.enableDamping = true;
+
+const detail = 32;
+
+// Mesh Bumi utama menggunakan shader siang-malam-awan
+const geometry = new THREE.IcosahedronGeometry(1, detail);
+const material = getEarthMat(sunDirection);
+const earthMesh = new THREE.Mesh(geometry, material);
+earthGroup.add(earthMesh);
+
+// Lapisan atmosfer (efek glow Fresnel) sedikit lebih besar dari Bumi
+const atmosphereMat = getFresnelMat();
+const glowMesh = new THREE.Mesh(geometry, atmosphereMat);
+glowMesh.scale.setScalar(1.02);
+earthGroup.add(glowMesh);
+
+// 2000 bintang acak dengan animasi kelap-kelip
+const stars = getStarfield({numStars: 2000});
+scene.add(stars);
+
+// Cahaya matahari (DirectionalLight) dan objek visual Matahari
+const sunLight = new THREE.DirectionalLight(0xffffff, 4.0);
+sunLight.position.copy(sunDirection);
+scene.add(sunLight);
+const sunGeo = new THREE.SphereGeometry(1, 32, 32);
+const sunMat = new THREE.MeshBasicMaterial({ color: 0xffff00 });
+const sunMesh = new THREE.Mesh(sunGeo, sunMat);
+sunMesh.position.copy(sunDirection).multiplyScalar(5);
+scene.add(sunMesh);
+
+// Latar belakang nebula
+const nebula = getLayer({ path: './textures/rad-grad.png'});
+scene.add(nebula);
+
+// Loop animasi: putar Bumi & atmosfer, update kelap-kelip bintang, lalu render
+function animate(t = 0) {
+  requestAnimationFrame(animate);
+  earthMesh.rotation.y += 0.002;
+  glowMesh.rotation.y += 0.002;
+  stars.userData.update(t);
+  renderer.render(scene, camera);
+  ctrls.update();
+}
+
+animate();
+
+// Sesuaikan rasio kamera & ukuran renderer saat jendela browser di-resize
+function handleWindowResize () {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', handleWindowResize, false);
