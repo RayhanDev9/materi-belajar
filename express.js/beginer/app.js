@@ -6,6 +6,7 @@ const tourRouter = require('./routers/tourRouters');
 const userRouter = require('./routers/userRouters');
 
 const app = express();
+app.set('query parser', 'extended');
 
 // 1) Middlaware
 
