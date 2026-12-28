@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const slugify = require('slugify');
+const validator = require('validator');
 
 const tourSchema = new mongoose.Schema(
   {
@@ -8,6 +9,9 @@ const tourSchema = new mongoose.Schema(
       required: [true, 'A tour must have a name'],
       unique: true,
       trim: true,
+      maxLength: [40, 'A tour must have a less or equal then 40 character'],
+      minLength: [10, 'A tour must have a more or equal then 10 character'],
+      // validate: [validator.isAlpha, 'tour name must only contain character'],
     },
     slug: String,
     duration: {
@@ -21,11 +25,17 @@ const tourSchema = new mongoose.Schema(
     difficulty: {
       type: String,
       required: [true, 'A tour must have a difficulty'],
+      enum: {
+        values: ['easy', 'medium', 'difficulty'],
+        message: 'difficulty is either : easy, medium, difficulty ',
+      },
     },
 
     ratingsAverage: {
       type: Number,
       default: 4.5,
+      min: [1, 'Rating must be above 1.0'],
+      max: [5, 'Rating must be below 5.0'],
     },
 
     ratingsQuantity: {
@@ -37,7 +47,15 @@ const tourSchema = new mongoose.Schema(
       type: Number,
       required: [true, 'A tour must have a price'],
     },
-    priceDiscont: Number,
+    priceDiscont: {
+      type: Number,
+      validate: {
+        validator: function (val) {
+          return val < this.price;
+        },
+        message: 'Discont price ({VALUE}) should be below regular price',
+      },
+    },
     summary: {
       type: String,
       required: [true, 'A tour must have a description'],
