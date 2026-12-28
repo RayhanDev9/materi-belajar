@@ -1,6 +1,6 @@
 const fs = require('fs');
 const Tour = require('./../models/tourModel');
-const { listen } = require('../app');
+// const { listen } = require('../app');
 const APIFeatures = require('./../utils/apiFeatures');
 
 // exports.checkID = (req, res, next, val) => {
@@ -76,7 +76,7 @@ exports.getTour = async (req, res) => {
   } catch (error) {
     res.status(404).json({
       status: 'fail',
-      message: '',
+      message: error,
     });
   }
 };
@@ -94,7 +94,7 @@ exports.createTour = async (req, res) => {
   } catch (error) {
     res.status(400).json({
       status: 'faild',
-      message: error,
+      message: error.message,
     });
   }
 };
@@ -172,7 +172,7 @@ exports.getTourStats = async (req, res) => {
   } catch (error) {
     res.status(404).json({
       status: 'faild',
-      message: error,
+      message: error.message
     });
   }
 };
