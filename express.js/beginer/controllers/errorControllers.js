@@ -15,9 +15,15 @@ const handleDuplicateFieldsDB = (err) => {
 const handleValidationErrorDB = (err) => {
   const errors = Object.values(err.errors).map((el) => el.message);
 
-  const message = `Invalid input data.${errors.join(". ")} `;
-  return new AppErorr(message,400);
+  const message = `Invalid input data.${errors.join('. ')} `;
+  return new AppErorr(message, 400);
 };
+
+const handleJWTError = () =>
+  new AppErorr('Invalid token please login again!', 401);
+
+const handleJWTExpiredError = () =>
+  new AppErorr('Yout token has expired! Please login again', 401);
 
 const sendErrorDev = (err, res) => {
   res.status(err.statusCode).json({
@@ -61,6 +67,9 @@ module.exports = (err, req, res, next) => {
     if (error.code === 11000) error = handleDuplicateFieldsDB(error);
     if (error.name === 'ValidationError')
       error = handleValidationErrorDB(error);
+
+    if (error.name === 'JsonWebTokenError') error = handleJWTError();
+    if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
     sendErrorPrd(error, res);
   } else {
     sendErrorDev(err, res);
